@@ -1,0 +1,59 @@
+name: Vocaluxe
+game_slug: vocaluxe
+gogslug: ''
+humblestoreid: ''
+installer_slug: vocaluxe-nightly
+runner: wine
+script:
+  files:
+    - portable_archive: https://github.com/Vocaluxe/Vocaluxe/releases/download/Nightly/Vocaluxe_Nightly_Windows_x64.zip
+    - portaudio_dll:
+        url: https://github.com/spatialaudio/portaudio-binaries/raw/refs/heads/master/libportaudio64bit.dll
+        filename: libportaudio.so.2.dll
+    - gstreamer-mingw: https://gstreamer.freedesktop.org/data/pkg/windows/1.26.0/mingw/gstreamer-1.0-mingw-x86_64-1.26.0.msi
+  game:
+    exe: $GAMEDIR/Vocaluxe.exe
+    prefix: $GAMEDIR
+    arch: win64
+  installer:
+    - task:
+        arch: win64
+        description: Creating Wine prefix
+        name: create_prefix
+        prefix: $GAMEDIR
+    - task:
+        arch: win64
+        name: winetricks
+        prefix: $GAMEDIR
+        app: vcrun2010 vcrun2022 gdiplus
+    - extract:
+        file: portable_archive
+        name: extract_game
+        dst: $GAMEDIR/
+    - move:
+        src: gstreamer-mingw
+        dst: $GAMEDIR/
+    - execute:
+        command: "sed -i 's/\\\\r\\\\//g' $GAMEDIR/Languages/es.xml"
+    - move:
+        src: portaudio_dll
+        dst: $GAMEDIR
+    - execute:
+        command: 'WINEPREFIX=$GAMEDIR $WINEBIN msiexec /i $GAMEDIR/gstreamer-1.0-mingw-x86_64-1.26.0.msi /qn ADDLOCAL=ALL INSTALLDIR=C:\gstreamer\'
+    - task:
+        name: set_regedit
+        path: HKEY_CURRENT_USER\Environment
+        key: PATH
+        value: 'C:\\gstreamer\\1.0\\mingw_x86_64\\bin;%PATH%'
+        type: REG_SZ
+  wine:
+    overrides:
+      libportaudio: n
+      gdiplus: n
+  system:
+    env:
+      GST_PLUGIN_PATH: 'C:\gstreamer\1.0\mingw_x86_64\lib\gstreamer-1.0'
+      GST_PLUGIN_SYSTEM_PATH: 'C:\gstreamer\1.0\mingw_x86_64\lib\gstreamer-1.0'
+      GST_REGISTRY: 'C:\gstreamer\1.0\mingw_x86_64\registry.bin'
+slug: vocaluxe-nightly
+version: Vocaluxe Nightly
