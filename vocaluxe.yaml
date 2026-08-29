@@ -10,7 +10,7 @@ script:
     - portaudio_dll:
         url: https://github.com/spatialaudio/portaudio-binaries/raw/refs/heads/master/libportaudio64bit.dll
         filename: libportaudio.so.2.dll
-    - gstreamer-mingw: https://gstreamer.freedesktop.org/data/pkg/windows/1.26.0/mingw/gstreamer-1.0-mingw-x86_64-1.26.0.msi
+    - gstreamer-mingw: https://gstreamer.freedesktop.org/data/pkg/windows/1.26.11/mingw/gstreamer-1.0-mingw-x86_64-1.26.11.msi
   game:
     exe: $GAMEDIR/Vocaluxe.exe
     prefix: $GAMEDIR
@@ -39,7 +39,7 @@ script:
         src: portaudio_dll
         dst: $GAMEDIR
     - execute:
-        command: 'WINEPREFIX=$GAMEDIR $WINEBIN msiexec /i $GAMEDIR/gstreamer-1.0-mingw-x86_64-1.26.0.msi /qn ADDLOCAL=ALL INSTALLDIR=C:\gstreamer\'
+        command: 'WINEPREFIX=$GAMEDIR $WINEBIN msiexec /i $GAMEDIR/gstreamer-1.0-mingw-x86_64-1.26.11.msi /qn ADDLOCAL=ALL INSTALLDIR=C:\gstreamer\'
     - task:
         name: set_regedit
         path: HKEY_CURRENT_USER\Environment
